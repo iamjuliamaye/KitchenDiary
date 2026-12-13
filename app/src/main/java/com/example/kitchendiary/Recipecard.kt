@@ -26,6 +26,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.example.kitchendiary.ui.components.CategoryPill
+import com.example.kitchendiary.ui.components.EmojiBadge
+import com.example.kitchendiary.ui.components.categoryColor
+import com.example.kitchendiary.ui.components.categoryEmoji
 
 @Composable
 fun RecipeCard(recipe: Recipe, onClick: () -> Unit) {

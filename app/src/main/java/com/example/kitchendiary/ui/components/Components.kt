@@ -1,4 +1,4 @@
-package com.example.kitchendiary.ui.theme
+package com.example.kitchendiary.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -22,6 +22,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.kitchendiary.ui.theme.Blush
+import com.example.kitchendiary.ui.theme.BubblegumPink
+import com.example.kitchendiary.ui.theme.Butter
+import com.example.kitchendiary.ui.theme.Cocoa
+import com.example.kitchendiary.ui.theme.DeepRose
+import com.example.kitchendiary.ui.theme.Lavender
+import com.example.kitchendiary.ui.theme.Mint
+import com.example.kitchendiary.ui.theme.Peach
+import com.example.kitchendiary.ui.theme.PinkBorder
+import com.example.kitchendiary.ui.theme.RosePink
 
 fun categoryEmoji(category: String): String = when (category) {
     "Breakfast" -> "🍳"

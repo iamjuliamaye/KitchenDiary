@@ -57,6 +57,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.example.kitchendiary.ui.components.CategoryPill
+import com.example.kitchendiary.ui.components.CuteChip
+import com.example.kitchendiary.ui.components.EmojiBadge
+import com.example.kitchendiary.ui.components.categoryColor
+import com.example.kitchendiary.ui.components.categoryEmoji
 import kotlinx.coroutines.delay
 import java.util.Locale
 

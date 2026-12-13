@@ -49,6 +49,10 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.example.kitchendiary.ui.components.CuteChip
+import com.example.kitchendiary.ui.components.categoryColor
+import com.example.kitchendiary.ui.components.categoryEmoji
+import com.example.kitchendiary.ui.components.cuteFieldColors
 import java.io.File
 import java.io.FileOutputStream
 
