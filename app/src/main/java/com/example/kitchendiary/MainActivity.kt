@@ -3,22 +3,30 @@ package com.example.kitchendiary
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.viewModels
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import com.example.kitchendiary.ui.navigation.KitchenDiaryApp
 import com.example.kitchendiary.ui.theme.KitchenDiaryTheme
+import com.example.kitchendiary.viewmodel.RecipeViewModel
 
 class MainActivity : ComponentActivity() {
+
+
+    private val viewModel: RecipeViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        RecipeRepository.init(applicationContext)
         setContent {
-            var isDarkTheme by remember { mutableStateOf(false) }
+            val savedPreference by viewModel.darkThemePreference.collectAsState()
+            val isDarkTheme = savedPreference ?: isSystemInDarkTheme()
+
             KitchenDiaryTheme(darkTheme = isDarkTheme) {
                 KitchenDiaryApp(
+                    viewModel = viewModel,
                     isDarkTheme = isDarkTheme,
-                    onToggleDarkTheme = { isDarkTheme = !isDarkTheme }
+                    onToggleDarkTheme = { viewModel.setDarkTheme(!isDarkTheme) }
                 )
             }
         }

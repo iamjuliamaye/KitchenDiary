@@ -1,6 +1,5 @@
-package com.example.kitchendiary
+package com.example.kitchendiary.ui.navigation
 
-import com.example.kitchendiary.ui.theme.*
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -16,9 +15,9 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -26,26 +25,35 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.kitchendiary.data.NEW_RECIPE_ID
+import com.example.kitchendiary.ui.screens.AddEditRecipeScreen
+import com.example.kitchendiary.ui.screens.FavoritesScreen
+import com.example.kitchendiary.ui.screens.RecipeDetailScreen
+import com.example.kitchendiary.ui.screens.RecipeListScreen
+import com.example.kitchendiary.ui.theme.Blush
+import com.example.kitchendiary.ui.theme.CocoaSoft
+import com.example.kitchendiary.ui.theme.DeepRose
+import com.example.kitchendiary.viewmodel.RecipeViewModel
 import kotlinx.coroutines.launch
 
 @Composable
 fun KitchenDiaryApp(
-    isDarkTheme: Boolean = false,
-    onToggleDarkTheme: () -> Unit = {}
+    viewModel: RecipeViewModel,
+    isDarkTheme: Boolean,
+    onToggleDarkTheme: () -> Unit
 ) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
-
     val snackbarHostState = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
 
-    val showSnackbar: (String) -> Unit = { message ->
-        scope.launch {
-            snackbarHostState.showSnackbar(message)
+
+    LaunchedEffect(viewModel) {
+        viewModel.messages.collect { message ->
+            snackbarHostState.currentSnackbarData?.dismiss()
+            launch { snackbarHostState.showSnackbar(message) }
         }
     }
-
 
     val showBottomBar = currentRoute == Routes.HOME || currentRoute == Routes.FAVORITES
 
@@ -58,6 +66,7 @@ fun KitchenDiaryApp(
     )
 
     Scaffold(
+
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
@@ -98,6 +107,7 @@ fun KitchenDiaryApp(
         ) {
             composable(Routes.HOME) {
                 RecipeListScreen(
+                    viewModel = viewModel,
                     isDarkTheme = isDarkTheme,
                     onToggleDarkTheme = onToggleDarkTheme,
                     onRecipeClick = { id -> navController.navigate(Routes.detail(id)) },
@@ -107,39 +117,37 @@ fun KitchenDiaryApp(
 
             composable(Routes.FAVORITES) {
                 FavoritesScreen(
+                    viewModel = viewModel,
                     onRecipeClick = { id -> navController.navigate(Routes.detail(id)) }
                 )
             }
 
             composable(
                 route = Routes.DETAIL,
-                arguments = listOf(navArgument("recipeId") { type = NavType.IntType })
+                arguments = listOf(navArgument(Routes.ARG_RECIPE_ID) { type = NavType.IntType })
             ) { entry ->
-                val id = entry.arguments?.getInt("recipeId") ?: -1
+                val id = entry.arguments?.getInt(Routes.ARG_RECIPE_ID) ?: NEW_RECIPE_ID
                 RecipeDetailScreen(
                     recipeId = id,
+                    viewModel = viewModel,
                     onBack = { navController.popBackStack() },
                     onEdit = { navController.navigate(Routes.addEdit(id)) },
-                    onDeleted = {
-                        showSnackbar("Recipe deleted permanently 🗑️")
-                        navController.popBackStack()
-                    },
-                    onShowSnackbar = showSnackbar
+                    onDeleted = { navController.popBackStack() }
                 )
             }
 
             composable(
                 route = Routes.ADD_EDIT,
-                arguments = listOf(navArgument("recipeId") {
+                arguments = listOf(navArgument(Routes.ARG_RECIPE_ID) {
                     type = NavType.IntType
-                    defaultValue = -1
+                    defaultValue = NEW_RECIPE_ID
                 })
             ) { entry ->
-                val id = entry.arguments?.getInt("recipeId") ?: -1
+                val id = entry.arguments?.getInt(Routes.ARG_RECIPE_ID) ?: NEW_RECIPE_ID
                 AddEditRecipeScreen(
                     recipeId = id,
-                    onBack = { navController.popBackStack() },
-                    onShowSnackbar = showSnackbar
+                    viewModel = viewModel,
+                    onBack = { navController.popBackStack() }
                 )
             }
         }
