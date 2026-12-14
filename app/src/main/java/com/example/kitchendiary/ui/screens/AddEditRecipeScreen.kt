@@ -39,6 +39,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -61,6 +62,7 @@ import com.example.kitchendiary.ui.components.cuteFieldColors
 import com.example.kitchendiary.ui.theme.DeepRose
 import com.example.kitchendiary.viewmodel.RecipeViewModel
 import com.example.kitchendiary.viewmodel.SaveResult
+import kotlinx.coroutines.launch
 
 /**
  * Screen for adding a new recipe ([recipeId] == [NEW_RECIPE_ID]) or editing an existing one.
@@ -110,6 +112,9 @@ private fun RecipeForm(
     var stepsError by rememberSaveable { mutableStateOf<String?>(null) }
     var isSaving by remember { mutableStateOf(false) }
 
+    val scrollState = rememberScrollState()
+    val scope = rememberCoroutineScope()
+
     val photoPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri ->
@@ -145,7 +150,7 @@ private fun RecipeForm(
             modifier = Modifier
                 .padding(padding)
                 .padding(horizontal = 20.dp)
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(scrollState),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             OutlinedTextField(
@@ -258,6 +263,20 @@ private fun RecipeForm(
                 modifier = Modifier.fillMaxWidth()
             )
 
+            // Summary right next to the Save button, so the problem is visible wherever the user scrolled
+            val fieldsToFix = listOfNotNull(
+                if (titleError != null) "recipe name" else null,
+                if (ingredientsError != null) "ingredients" else null,
+                if (stepsError != null) "steps" else null
+            )
+            if (fieldsToFix.isNotEmpty()) {
+                Text(
+                    text = "Please check: ${fieldsToFix.joinToString(", ")} 👆",
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+
             Button(
                 onClick = {
                     isSaving = true
@@ -276,9 +295,15 @@ private fun RecipeForm(
                                 titleError = result.errors.title
                                 ingredientsError = result.errors.ingredients
                                 stepsError = result.errors.steps
+                                // The name field is at the top, so bring it back into view
+                                if (result.errors.title != null) {
+                                    scope.launch { scrollState.animateScrollTo(0) }
+                                }
                             }
-                            SaveResult.DuplicateTitle ->
+                            SaveResult.DuplicateTitle -> {
                                 titleError = "You already have a recipe with this name 💕"
+                                scope.launch { scrollState.animateScrollTo(0) }
+                            }
                             SaveResult.Failed -> Unit // the ViewModel already showed a message
                         }
                     }

@@ -47,6 +47,7 @@ class RecipeViewModel(application: Application) : AndroidViewModel(application) 
 
 
     private val _isLoading = MutableStateFlow(true)
+
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
     val allRecipes: StateFlow<List<Recipe>> = repository.recipes
@@ -81,7 +82,7 @@ class RecipeViewModel(application: Application) : AndroidViewModel(application) 
 
 
     private val _darkThemePreference = MutableStateFlow(settings.readDarkTheme())
-    /** Null means the user never chose, so the app follows the system theme. */
+
     val darkThemePreference: StateFlow<Boolean?> = _darkThemePreference.asStateFlow()
 
     fun setDarkTheme(enabled: Boolean) {
@@ -89,7 +90,7 @@ class RecipeViewModel(application: Application) : AndroidViewModel(application) 
         _darkThemePreference.value = enabled
     }
 
-
+    // ---- One-off messages shown as snackbars ----------------------------------------------
 
     private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 8)
     val messages: SharedFlow<String> = _messages.asSharedFlow()
@@ -115,6 +116,7 @@ class RecipeViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch {
             val errors = RecipeValidator.validate(title, ingredientsText, stepsText)
             if (errors.hasErrors) {
+                showMessage("Please fill in the required fields 💕")
                 onResult(SaveResult.Invalid(errors))
                 return@launch
             }
@@ -125,6 +127,7 @@ class RecipeViewModel(application: Application) : AndroidViewModel(application) 
 
             try {
                 if (repository.isTitleTaken(cleanTitle, editingId ?: -1)) {
+                    showMessage("A recipe with that name already exists 💕")
                     onResult(SaveResult.DuplicateTitle)
                     return@launch
                 }
